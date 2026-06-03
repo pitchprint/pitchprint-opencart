@@ -364,7 +364,7 @@
 			<search><![CDATA[if ($option['type'] != 'file') {]]></search>
 			<add position="replace"><![CDATA[
 				if ($option['type'] == 'web2print') {
-  					$value = '<span pp-value="' . $option['value'] . '"></span>';
+   					$value = '<span pp-value="' . $option['value'] . '"></span>';
 				}elseif ($option['type'] != 'file') {
 			
 			]]></add>
@@ -469,7 +469,7 @@
 							'billingEmail' => $order_info['email'],
 							'billingPhone' => $order_info['telephone'],
 							'shippingName' => $order_info['shipping_firstname'] . ' ' . $order_info['shipping_lastname'],
-							'shippingAddress' => $order_info['shipping_company'] . ',\n' . $order_info['shipping_address_1'] . ',\n' . $order_info['shipping_address_2'] . ',\n' . $order_info['shipping_city'] . ',\n' . $order_info['shipping_zone'] . ',\n' . $order_info['shipping_postcode'] . ',\n' . $order_info['shipping_country'],
+							'shippingAddress' => $order_info['shipping_company'] . ',\n' . $order_info['shipping_address_1'] . ',\n' . $order_info['shipping_address_2'] . ',\n' . $order_info['shipping_city'] . ',\n' . $order_info['shipping_postcode'],
 							'orderId' => $order_id,
 							'customer' => $order_info['customer_id'],
 							'apiKey' => $pitchprint_api_value,
@@ -542,11 +542,11 @@
 		<operation>
 			<search><![CDATA[=> $query->row['product_id'],]]></search>
 			<add position="after"><![CDATA[
-						
-					'design_id'     			=> $current_design_id,
-					'upload'    				=> $current_upload_opt,
-					'ppa_display_mode'			=> $current_display_opt,
-					'ppa_customizationRequired'	=> $customizationRequired,
+					
+				'design_id'     			=> $current_design_id,
+				'upload'    				=> $current_upload_opt,
+				'ppa_display_mode'			=> $current_display_opt,
+				'ppa_customizationRequired'	=> $customizationRequired,
 			]]></add>
 		</operation>
 	</file>
@@ -572,7 +572,7 @@
 			]]></add>
 		</operation>
 	</file>
-			
+		
     <file error="log" path="catalog/controller/product/product.php">
 		<operation >
 			<search><![CDATA[$data['review_status'] = $this->config->get('config_review_status');]]></search>
@@ -726,7 +726,7 @@
 		<operation error="skip">
 			<search><![CDATA[&nbsp;<small> - {{ option.name }}: {{ option.value }}</small>{% endfor %}</td>]]></search>
 			<add position="replace"><![CDATA[
-				&nbsp;<small> - {{ option.name }}: {% if option.name == 'Web2Print' %} <span>Design<span> {% else %} {{ option.value }} {% endif %}</small>{% endfor %}</td>
+				{% if option.type == 'web2print' %}&nbsp;<small> - {{ option.name }}: {% if option.value %}{% set ppData = option.value|url_decode|json_decode %}{% if ppData and ppData.projectId %}Project: {{ ppData.projectId }}{% else %}Design customization{% endif %}{% endif %}</small>{% elseif option.type != 'file' %}&nbsp;<small> - {{ option.name }}: {{ option.value }}</small>{% endif %}{% endfor %}</td>
 			]]></add>
 		</operation>
 	</file>
