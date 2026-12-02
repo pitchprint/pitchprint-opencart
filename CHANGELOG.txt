@@ -1,1 +1,8 @@
-In this release we added the recording of the order ID on PitchPrint Admin Projects.
+v10.0.4 - Security fix
+
+All database queries added by the OCMOD now cast product, option and order IDs to integers.
+The hook in catalog/model/catalog/product.php (getProduct) put the product ID into SQL
+unescaped. OpenCart core relies on getProduct() to sanitise that ID, so requests such as
+add-to-wishlist and add-to-compare could inject SQL. This also fixes the SQL syntax, XPATH and
+"Subquery returns more than 1 row" errors seen in the OpenCart error log.
+Upgrading is strongly recommended.
