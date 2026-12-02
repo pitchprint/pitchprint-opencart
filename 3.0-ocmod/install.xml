@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <modification>
 	<name>PitchPrint</name>
-    <version>10.0.2</version>
+    <version>10.0.4</version>
     <code>pitchprint_web2print</code>
     <author>PitchPrint Ltd</author>
     <link>https://pitchprint.com</link>
@@ -218,13 +218,15 @@
 			<search><![CDATA[$this->data[$key] = array(]]></search>
 			<add position="replace"><![CDATA[
 				//W2P....
-				$w2pqry = $this->db->query("SELECT * FROM `" . DB_PREFIX . "option` WHERE `type` = 'web2print'");
-				$web2Print_option = $w2pqry->row['option_id'];
-				$wquery = $this->db->query("SELECT * FROM " . DB_PREFIX . "product_option WHERE option_id=" . $web2Print_option . " and product_id=" . $product_query->row['product_id']);
+				$w2pqry = $this->db->query("SELECT option_id FROM `" . DB_PREFIX . "option` WHERE `type` = 'web2print' LIMIT 1");
+				$wquery = null;
+				if ($w2pqry->num_rows) {
+					$wquery = $this->db->query("SELECT value FROM " . DB_PREFIX . "product_option WHERE option_id = '" . (int)$w2pqry->row['option_id'] . "' AND product_id = '" . (int)$product_query->row['product_id'] . "' LIMIT 1");
+				}
 				//====================
 				$current_design_id = "0";
 				$current_upload_opt = "0";
-				if ($wquery->num_rows) {
+				if ($wquery && $wquery->num_rows) {
 					$current_option = $wquery->row['value'];
 					$temp_array = explode(":", $current_option);
 					if (count($temp_array) > 1) {
@@ -241,13 +243,15 @@
 			<search><![CDATA[$product_data[] = array(]]></search>
 			<add position="replace"><![CDATA[
 				//W2P....
-				$w2pqry = $this->db->query("SELECT * FROM `" . DB_PREFIX . "option` WHERE `type` = 'web2print'");
-				$web2Print_option = $w2pqry->row['option_id'];
-				$wquery = $this->db->query("SELECT * FROM " . DB_PREFIX . "product_option WHERE option_id=" . $web2Print_option . " and product_id=" . $product_query->row['product_id']);
+				$w2pqry = $this->db->query("SELECT option_id FROM `" . DB_PREFIX . "option` WHERE `type` = 'web2print' LIMIT 1");
+				$wquery = null;
+				if ($w2pqry->num_rows) {
+					$wquery = $this->db->query("SELECT value FROM " . DB_PREFIX . "product_option WHERE option_id = '" . (int)$w2pqry->row['option_id'] . "' AND product_id = '" . (int)$product_query->row['product_id'] . "' LIMIT 1");
+				}
 				//====================
 				$current_design_id = "0";
 				$current_upload_opt = "0";
-				if ($wquery->num_rows) {
+				if ($wquery && $wquery->num_rows) {
 					$current_option = $wquery->row['value'];
 					$temp_array = explode(":", $current_option);
 					if (count($temp_array) > 1) {
@@ -514,11 +518,11 @@
 					$current_display_opt = "";
 					$customizationRequired = 1;
 					
-					$w2pqry = $this->db->query("SELECT * FROM `" . DB_PREFIX . "option` WHERE `type` = 'web2print'");
+					$w2pqry = $this->db->query("SELECT option_id FROM `" . DB_PREFIX . "option` WHERE `type` = 'web2print' LIMIT 1");
 					
 					if ($w2pqry->num_rows > 0) {
-						$web2print_option = $w2pqry->row['option_id'];
-						$wquery = $this->db->query("SELECT * FROM " . DB_PREFIX . "product_option WHERE option_id=" . $web2print_option . " and product_id=" . $product_id);
+						$web2print_option = (int)$w2pqry->row['option_id'];
+						$wquery = $this->db->query("SELECT value FROM " . DB_PREFIX . "product_option WHERE option_id = '" . $web2print_option . "' AND product_id = '" . (int)$product_id . "' LIMIT 1");
 						//====================
 						if ($wquery->num_rows) {
 							$current_option = $wquery->row['value'];
@@ -556,7 +560,9 @@
 			<add position="after"><![CDATA[
 					if (isset($this->request->get['ppaIds'])) {
 						$this->load->model('catalog/product');
-						$ppaIds = json_decode($this->request->get['ppaIds']);
+						$ppaIds = json_decode(html_entity_decode($this->request->get['ppaIds'], ENT_QUOTES, 'UTF-8'), true);
+						if (!is_array($ppaIds)) $ppaIds = array();
+						$ppaIds = array_unique(array_filter(array_map('intval', array_slice($ppaIds, 0, 200))));
 						$designIds = array();
 						foreach($ppaIds as $ppaId) {
 							$ppaProdInfo = $this->model_catalog_product->getProduct($ppaId);
@@ -689,10 +695,10 @@
 						name,
 						value,
 						type
-					FROM ' . DB_PREFIX . 'order_option WHERE order_id='.$order_id.' 
-					AND order_product_id = (
-						SELECT order_product_id FROM '.DB_PREFIX.'order_product WHERE 
-						order_id = ' .$order_id.' AND product_id=' . $product['product_id']. '
+					FROM ' . DB_PREFIX . 'order_option WHERE order_id = ' . (int)$order_id . '
+					AND order_product_id IN (
+						SELECT order_product_id FROM ' . DB_PREFIX . 'order_product WHERE
+						order_id = ' . (int)$order_id . ' AND product_id = ' . (int)$product['product_id'] . '
 					) AND type = "web2print"');
 
 					$w2p_options = $w2p_query->rows;
